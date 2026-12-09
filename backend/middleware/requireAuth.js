@@ -1,6 +1,13 @@
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev-insecure-secret-change-me";
+// No fallback secret on purpose: if JWT_SECRET is missing the server must not start,
+// otherwise anyone could forge login tokens using a secret that is public in the code.
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET.length < 16) {
+  throw new Error(
+    "JWT_SECRET is missing or too short (use at least 16 random characters). Set it in backend/.env"
+  );
+}
 
 // Verifies the "Authorization: Bearer <token>" header and attaches
 // req.userId / req.userEmail for downstream handlers.

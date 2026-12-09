@@ -1,200 +1,104 @@
-# 🚀 PromptToInvoice
+# PromptToInvoice
 
-AI-Powered Invoice Generator for US/Europe Market with Clerk Authentication and Google Gemini AI.
+AI-powered invoice generator. Paste a few lines of text (client, items, prices) and Google Gemini turns it into a ready invoice you can edit, preview and manage.
 
-## 📋 Features
+## Features
 
-- ✅ AI-powered invoice generation (Google Gemini)
-- ✅ User authentication (Clerk)
-- ✅ Invoice management (Create, Read, Update, Delete)
-- ✅ Business profile management
-- ✅ Multi-currency support (USD, EUR)
-- ✅ Dashboard with analytics
-- ✅ Responsive design
+- AI invoice generation from plain text (Google Gemini)
+- Email and password login (JWT)
+- Invoice management: create, view, edit, delete
+- Business profile with logo, stamp and signature that appear on invoices
+- USD and EUR support
+- Dashboard with invoice totals
+- Responsive layout, including a mobile menu
 
-## 🛠️ Tech Stack
+## Tech stack
 
-**Frontend:**
-- React + Vite
-- Tailwind CSS
-- Clerk (Authentication)
-- React Router
+**Frontend:** Next.js 16, React 19, Tailwind CSS
+**Backend:** Node.js, Express, MongoDB (Mongoose), JWT, Multer (uploads)
+**AI:** Google Gemini API
 
-**Backend:**
-- Node.js + Express
-- MongoDB + Mongoose
-- Clerk (Auth validation)
-- Google Gemini AI
+## Project structure
 
-## 🚀 Quick Start
+```
+PromptToInvoice/
+├── backend/
+│   ├── config/         # MongoDB connection
+│   ├── controllers/    # Route logic
+│   ├── middleware/     # JWT auth check
+│   ├── models/         # Mongoose schemas
+│   ├── routes/         # API routes
+│   └── server.js
+├── frontend/
+│   ├── app/            # Next.js pages
+│   ├── components/     # UI components
+│   └── context/        # Auth context
+└── package.json        # Root scripts
+```
+
+## Getting started
+
+Requirements: Node.js 20.9 or newer, a MongoDB database (for example a free MongoDB Atlas cluster) and a Google Gemini API key.
+
+1. Install everything:
 
 ```bash
-# Terminal 1 - Backend
-cd backend
-npm install  # first time only
-npm start
+npm run install:all
+```
 
-# Terminal 2 - Frontend
-cd frontend
-npm install  # first time only
+2. Create `backend/.env` (use `backend/.env.example` as a template):
+
+```env
+JWT_SECRET=use_a_long_random_string_here
+MONGODB_URI=your_mongodb_connection_string
+GEMINI_API_KEY=your_gemini_api_key
+# Optional: comma separated list of Gemini models to try, in order
+# GEMINI_MODELS=model-one,model-two
+```
+
+`JWT_SECRET` is required. The server refuses to start without it.
+
+3. Run frontend and backend together:
+
+```bash
 npm run dev
 ```
 
 - Frontend: http://localhost:5173
 - Backend: http://localhost:4000
 
-## ⚙️ Environment Setup
+Then sign up and create your first invoice.
 
-### **1. Backend Environment Variables**
+## API overview
 
-Create `backend/.env`:
+All routes except `register` and `login` need an `Authorization: Bearer <token>` header.
 
-```env
-# Clerk Authentication
-CLERK_PUBLISHABLE_KEY=pk_test_your_key_here
-CLERK_SECRET_KEY=sk_test_your_secret_here
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Log in |
+| GET | `/api/auth/me` | Current user |
+| GET, POST | `/api/invoices` | List or create invoices |
+| GET, PUT, DELETE | `/api/invoices/:id` | Read, update or delete an invoice |
+| GET | `/api/businessProfile/me` | Get business profile |
+| POST, PUT | `/api/businessProfile` | Create or update profile (logo, stamp, signature uploads) |
+| POST | `/api/ai/generate` | Generate an invoice from text (login required) |
 
-# Google Gemini AI
-GEMINI_API_KEY=your_gemini_key_here
+## Security notes
 
-# MongoDB Database
-MONGODB_URI=your_mongodb_connection_string
+- Never commit `.env` files. They are already in `.gitignore`.
+- Uploaded files are stored in `backend/uploads` on the local disk. For production hosting, use cloud storage such as Cloudinary, because most hosts delete local files on restart.
+- The CORS origin and API URLs are set for local development and must be changed before deploying.
 
-# Frontend URL (for CORS)
-FRONTEND_URL=http://localhost:5173
-```
+## Recent fixes
 
-### **2. Frontend Environment Variables**
+- AI generation now saves the invoice and shows errors instead of failing silently
+- Mobile menu opens only from the menu button and closes with X or a tap outside
+- Logo, stamp and signature uploads no longer fail with "Unexpected field"
+- Prices with cents (for example 19.99) can be typed correctly
+- The AI endpoint now requires login
+- The server no longer starts with a built-in fallback JWT secret
 
-Create `frontend/.env`:
-
-```env
-# Clerk Authentication
-VITE_CLERK_PUBLISHABLE_KEY=pk_test_your_key_here
-```
-
-## 🔑 Getting API Keys
-
-### **Clerk (Authentication):**
-1. Go to https://clerk.com
-2. Sign up and create application
-3. Copy Publishable Key and Secret Key
-4. Add to `.env` files
-
-### **Google Gemini (AI):**
-1. Go to https://aistudio.google.com
-2. Sign in with Google account
-3. Click "Get API key"
-4. Copy key and add to `backend/.env`
-
-### **MongoDB (Database):**
-1. Go to https://mongodb.com/cloud/atlas
-2. Create free cluster
-3. Get connection string
-4. Add to `backend/.env`
-
-
-
-## 📁 Project Structure
-
-```
-PromptToInvoice-SaaS/
-├── backend/
-│   ├── config/          # Database configuration
-│   ├── controllers/     # Route controllers
-│   ├── models/          # MongoDB models
-│   ├── routes/          # API routes
-│   ├── .env             # Backend environment variables
-│   └── server.js        # Express server
-├── frontend/
-│   ├── src/
-│   │   ├── components/  # React components
-│   │   ├── pages/       # Page components
-│   │   ├── assets/      # Images, styles
-│   │   └── main.jsx     # Entry point
-│   ├── .env             # Frontend environment variables
-│   └── index.html       # HTML template
-├── package.json         # Root package.json (run scripts)
-└── README.md           # This file
-```
-
-## 🌐 API Endpoints
-
-### **Invoices:**
-- `GET /api/invoices` - Get all invoices
-- `GET /api/invoices/:id` - Get single invoice
-- `POST /api/invoices` - Create invoice
-- `PUT /api/invoices/:id` - Update invoice
-- `DELETE /api/invoices/:id` - Delete invoice
-
-### **Business Profile:**
-- `GET /api/businessProfile/me` - Get user's profile
-- `POST /api/businessProfile` - Create profile
-- `PUT /api/businessProfile/:id` - Update profile
-
-### **AI Generation:**
-- `POST /api/ai/generate` - Generate invoice from text
-
-## 🔒 Security Notes
-
-**Important:** Never commit `.env` files to git!
-
-Make sure `.env` is in `.gitignore`:
-
-```
-# .gitignore
-.env
-.env.local
-.env.*.local
-```
-
-## 🐛 Troubleshooting
-
-### **Port already in use:**
-```bash
-# Windows
-netstat -ano | findstr :4000
-taskkill /PID <PID> /F
-
-# Change port in backend/server.js if needed
-```
-
-### **MongoDB connection error:**
-```bash
-# Check your MONGODB_URI in backend/.env
-# Make sure IP is whitelisted in MongoDB Atlas
-```
-
-### **Clerk authentication error:**
-```bash
-# Verify keys in both .env files
-# Restart both servers after changing .env
-```
-
-## 📚 Documentation
-
-- [Clerk Docs](https://clerk.com/docs)
-- [Google Gemini Docs](https://ai.google.dev/docs)
-- [MongoDB Docs](https://docs.mongodb.com)
-- [React Docs](https://react.dev)
-- [Express Docs](https://expressjs.com)
-
-## 🎯 Next Steps
-
-1. ✅ Set up environment variables
-2. ✅ Run `npm run install:all`
-3. ✅ Run `npm run dev`
-4. ✅ Open http://localhost:5173
-5. ✅ Sign up and start creating invoices!
-
-## 📝 License
+## License
 
 MIT
-
-## 🤝 Contributing
-
-Contributions welcome! Please open an issue or submit a pull request.
-
----
-
-**Made with ❤️ for US/Europe Market**
